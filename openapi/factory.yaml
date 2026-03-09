@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: Factory Service API
+  version: 1.0.0
+paths:
+  /stock/check:
+    post:
+      summary: Validate product stock availability
+      operationId: checkStock
+      parameters:
+        - in: header
+          name: x-trace-id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockCheckRequest'
+      responses:
+        '200':
+          description: Stock is available
+        '400':
+          description: Invalid quantity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product stock record not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Insufficient stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    StockCheckRequest:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+    ErrorPayload:
+      type: object
+      required: [code, message, service]
+      properties:
+        code:
+          type: string
+          description: Enumerated unique error code (e.g. FAC_002)
+        message:
+          type: string
+        service:
+          type: string
+        trace_id:
+          type: string

@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: Ordering Service API
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      summary: Create order after stock validation
+      operationId: createOrder
+      parameters:
+        - in: header
+          name: x-trace-id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '200':
+          description: Order created
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Downstream stock conflict (propagated)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Factory unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+    ErrorPayload:
+      type: object
+      required: [code, message, service]
+      properties:
+        code:
+          type: string
+          description: Enumerated unique error code (e.g. ORD_001, FAC_002 propagated)
+        message:
+          type: string
+        service:
+          type: string
+        trace_id:
+          type: string

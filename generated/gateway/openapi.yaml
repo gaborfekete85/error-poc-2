@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: API Gateway
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /checkout:
+    post:
+      operationId: checkout
+      parameters:
+      - explode: false
+        in: header
+        name: x-trace-id
+        required: false
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+        required: true
+      responses:
+        "200":
+          description: Checkout successful
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Input error (propagated/local)
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Product/stock not found (propagated)
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Conflict from downstream (propagated)
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid downstream response
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Downstream service unavailable
+      summary: Frontend entrypoint for ordering
+components:
+  schemas:
+    CheckoutRequest:
+      example:
+        quantity: 1
+        product_id: product_id
+      properties:
+        product_id:
+          title: product_id
+          type: string
+        quantity:
+          minimum: 1
+          title: quantity
+          type: integer
+      required:
+      - product_id
+      - quantity
+      title: CheckoutRequest
+      type: object
+    ErrorResponse:
+      example:
+        error:
+          trace_id: trace_id
+          code: code
+          service: service
+          message: message
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorPayload"
+      required:
+      - error
+      title: ErrorResponse
+      type: object
+    ErrorPayload:
+      example:
+        trace_id: trace_id
+        code: code
+        service: service
+        message: message
+      properties:
+        code:
+          description: Enumerated unique error code (local or propagated)
+          title: code
+          type: string
+        message:
+          title: message
+          type: string
+        service:
+          title: service
+          type: string
+        trace_id:
+          title: trace_id
+          type: string
+      required:
+      - code
+      - message
+      - service
+      title: ErrorPayload
+      type: object

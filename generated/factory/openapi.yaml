@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Factory Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /stock/check:
+    post:
+      operationId: checkStock
+      parameters:
+      - explode: false
+        in: header
+        name: x-trace-id
+        required: false
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockCheckRequest"
+        required: true
+      responses:
+        "200":
+          description: Stock is available
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid quantity
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Product stock record not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Insufficient stock
+      summary: Validate product stock availability
+components:
+  schemas:
+    StockCheckRequest:
+      example:
+        quantity: 1
+        product_id: product_id
+      properties:
+        product_id:
+          title: product_id
+          type: string
+        quantity:
+          minimum: 1
+          title: quantity
+          type: integer
+      required:
+      - product_id
+      - quantity
+      title: StockCheckRequest
+      type: object
+    ErrorResponse:
+      example:
+        error:
+          trace_id: trace_id
+          code: code
+          service: service
+          message: message
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorPayload"
+      required:
+      - error
+      title: ErrorResponse
+      type: object
+    ErrorPayload:
+      example:
+        trace_id: trace_id
+        code: code
+        service: service
+        message: message
+      properties:
+        code:
+          description: Enumerated unique error code (e.g. FAC_002)
+          title: code
+          type: string
+        message:
+          title: message
+          type: string
+        service:
+          title: service
+          type: string
+        trace_id:
+          title: trace_id
+          type: string
+      required:
+      - code
+      - message
+      - service
+      title: ErrorPayload
+      type: object

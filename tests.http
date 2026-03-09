@@ -1,0 +1,49 @@
+### Happy path
+POST http://localhost:8000/checkout
+Content-Type: application/json
+x-trace-id: trace-happy-001
+
+{
+  "product_id": "p1",
+  "quantity": 2
+}
+
+### Invalid quantity (ordering validation)
+POST http://localhost:8000/checkout
+Content-Type: application/json
+x-trace-id: trace-invalid-qty-001
+
+{
+  "product_id": "p1",
+  "quantity": 0
+}
+
+### Product missing in ordering catalog
+POST http://localhost:8000/checkout
+Content-Type: application/json
+x-trace-id: trace-ord-not-found-001
+
+{
+  "product_id": "px",
+  "quantity": 1
+}
+
+### Insufficient stock in factory (propagated FAC_002)
+POST http://localhost:8000/checkout
+Content-Type: application/json
+x-trace-id: trace-fac-insufficient-001
+
+{
+  "product_id": "p2",
+  "quantity": 5
+}
+
+### Stock record missing in factory (propagated FAC_001)
+POST http://localhost:8000/checkout
+Content-Type: application/json
+x-trace-id: trace-fac-not-found-001
+
+{
+  "product_id": "p10",
+  "quantity": 1
+}

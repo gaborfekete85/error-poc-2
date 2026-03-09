@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: API Gateway
+  version: 1.0.0
+paths:
+  /checkout:
+    post:
+      summary: Frontend entrypoint for ordering
+      operationId: checkout
+      parameters:
+        - in: header
+          name: x-trace-id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Checkout successful
+        '400':
+          description: Input error (propagated/local)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product/stock not found (propagated)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict from downstream (propagated)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Invalid downstream response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Downstream service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    CheckoutRequest:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorPayload'
+    ErrorPayload:
+      type: object
+      required: [code, message, service]
+      properties:
+        code:
+          type: string
+          description: Enumerated unique error code (local or propagated)
+        message:
+          type: string
+        service:
+          type: string
+        trace_id:
+          type: string

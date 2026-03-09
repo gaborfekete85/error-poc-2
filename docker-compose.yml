@@ -1,0 +1,27 @@
+version: '3.9'
+services:
+  factory:
+    build: .
+    command: uvicorn services.factory.app:app --host 0.0.0.0 --port 8002
+    ports:
+      - "8002:8002"
+
+  ordering:
+    build: .
+    command: uvicorn services.ordering.app:app --host 0.0.0.0 --port 8001
+    environment:
+      - FACTORY_URL=http://factory:8002
+    depends_on:
+      - factory
+    ports:
+      - "8001:8001"
+
+  gateway:
+    build: .
+    command: uvicorn services.gateway.app:app --host 0.0.0.0 --port 8000
+    environment:
+      - ORDERING_URL=http://ordering:8001
+    depends_on:
+      - ordering
+    ports:
+      - "8000:8000"

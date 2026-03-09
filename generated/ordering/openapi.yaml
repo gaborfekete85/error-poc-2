@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Ordering Service API
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      parameters:
+      - explode: false
+        in: header
+        name: x-trace-id
+        required: false
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+        required: true
+      responses:
+        "200":
+          description: Order created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid input
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Product not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Downstream stock conflict (propagated)
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Factory unavailable
+      summary: Create order after stock validation
+components:
+  schemas:
+    CreateOrderRequest:
+      example:
+        quantity: 1
+        product_id: product_id
+      properties:
+        product_id:
+          title: product_id
+          type: string
+        quantity:
+          minimum: 1
+          title: quantity
+          type: integer
+      required:
+      - product_id
+      - quantity
+      title: CreateOrderRequest
+      type: object
+    ErrorResponse:
+      example:
+        error:
+          trace_id: trace_id
+          code: code
+          service: service
+          message: message
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorPayload"
+      required:
+      - error
+      title: ErrorResponse
+      type: object
+    ErrorPayload:
+      example:
+        trace_id: trace_id
+        code: code
+        service: service
+        message: message
+      properties:
+        code:
+          description: "Enumerated unique error code (e.g. ORD_001, FAC_002 propagated)"
+          title: code
+          type: string
+        message:
+          title: message
+          type: string
+        service:
+          title: service
+          type: string
+        trace_id:
+          title: trace_id
+          type: string
+      required:
+      - code
+      - message
+      - service
+      title: ErrorPayload
+      type: object
